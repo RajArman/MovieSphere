@@ -1,11 +1,11 @@
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import cookieParser from 'cookie-parser';
-import dotenv from 'dotenv';
-import connectDB from './config/db.js';
-import errorHandler from './middleware/errorHandler.js';
-import authRoutes from './routes/authRoutes.js';
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
+import dotenv from "dotenv";
+import connectDB from "./config/db.js";
+import errorHandler from "./middleware/errorHandler.js";
+import authRoutes from "./routes/authRoutes.js";
 import movieRoutes from "./routes/movieRoutes.js";
 import watchlistRoutes from "./routes/watchlistRoutes.js";
 import favoritesRoutes from "./routes/favoritesRoutes.js";
@@ -35,17 +35,18 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
 app.use("/api/ai", aiRoutes);
 app.use("/api/reviews", reviewRoutes);
 
-app.get('/api/health', (req, res) => {
+app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
-    message: 'MovieSphere API is running',
+    message: "MovieSphere API is running",
   });
 });
 
-app.use('/api/auth', authRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/movies", movieRoutes);
 app.use("/api/watchlist", watchlistRoutes);
 app.use("/api/favorites", favoritesRoutes);
@@ -55,7 +56,9 @@ app.use(errorHandler);
 if (process.env.NODE_ENV !== "production" && process.env.NODE_ENV !== "test") {
   app.listen(PORT, () => {
     console.log(
-      `Server running in ${process.env.NODE_ENV || "development"} mode on port ${PORT}`
+      `Server running in ${
+        process.env.NODE_ENV || "development"
+      } mode on port ${PORT}`
     );
   });
 }
