@@ -20,7 +20,7 @@ const reviewSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: [1, 'Rating must be at least 1'],
-      max: [10, 'Rating cannot exceed 10'],
+      max: [5, 'Rating cannot exceed 5'], // Enforces the 1-5 star limit
     },
     comment: {
       type: String,
@@ -33,7 +33,8 @@ const reviewSchema = new mongoose.Schema(
   }
 );
 
-reviewSchema.index({ user: 1, tmdbId: 1 });
+// Added { unique: true } to guarantee one review per user per movie at the database level
+reviewSchema.index({ user: 1, tmdbId: 1 }, { unique: true });
 
 const Review = mongoose.model('Review', reviewSchema);
 
