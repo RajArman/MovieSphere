@@ -1,22 +1,40 @@
 import api from "./api";
 
-export const getTrendingMovies = async () => {
-  const res = await api.get("/movies/trending");
+export const getTrendingMovies = async (page = 1) => {
+  const res = await api.get(`/movies/trending?page=${page}`);
   return res.data;
 };
 
-export const getPopularMovies = async () => {
-  const res = await api.get("/movies/popular");
+export const getPopularMovies = async (page = 1) => {
+  const res = await api.get(`/movies/popular?page=${page}`);
   return res.data;
 };
 
-export const getTopRatedMovies = async () => {
-  const res = await api.get("/movies/top-rated");
+export const getTopRatedMovies = async (page = 1) => {
+  const res = await api.get(`/movies/top-rated?page=${page}`);
   return res.data;
 };
 
-export const searchMovies = async (query) => {
-  const res = await api.get(`/movies/search?query=${query}`);
+export const getUpcomingMovies = async (page = 1) => {
+  const res = await api.get(`/movies/upcoming?page=${page}`);
+  return res.data;
+};
+
+export const searchMovies = async (query, page = 1) => {
+  const res = await api.get(
+    `/movies/search?query=${encodeURIComponent(query)}&page=${page}`
+  );
+  return res.data;
+};
+
+export const naturalLanguageSearch = async (prompt, page = 1) => {
+  const res = await api.post(
+    `/movies/natural-search?page=${page}`,
+    {
+      prompt,
+    }
+  );
+
   return res.data;
 };
 

@@ -1,38 +1,42 @@
 .search-bar {
   display: flex;
   gap: 0.75rem;
+  width: 100%;
   max-width: 600px;
 }
 
 .search-bar-input-wrapper {
   flex: 1;
+  min-width: 0;
   position: relative;
 }
 
 .search-bar-icon {
   position: absolute;
-  left: 1rem;
+  left: 1.1rem;
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-muted);
-  font-size: 1rem;
+  font-size: 1.1rem;
   pointer-events: none;
 }
 
 .search-bar-input {
   width: 100%;
-  padding: 0.875rem 1rem 0.875rem 2.75rem;
-  background: var(--bg-card);
+  min-height: 48px;
+  padding: 0.875rem 1rem 0.875rem 3rem;
+  background: rgba(30, 42, 58, 0.5);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   color: var(--text-primary);
-  font-size: 0.9375rem;
+  font-size: 0.95rem;
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .search-bar-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-glow);
+  outline: none;
 }
 
 .search-bar-input::placeholder {
@@ -40,22 +44,45 @@
 }
 
 .search-bar-btn {
+  min-height: 48px;
   padding: 0.875rem 1.5rem;
-  background: var(--accent);
-  color: white;
-  font-weight: 600;
-  border-radius: var(--radius-lg);
-  transition: background var(--transition), box-shadow var(--transition);
+  background: linear-gradient(
+    135deg,
+    var(--accent),
+    var(--accent-light)
+  );
+  color: var(--bg-primary);
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition),
+    opacity var(--transition);
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .search-bar-btn:hover {
-  background: var(--accent-hover);
+  opacity: 0.92;
   box-shadow: var(--shadow-glow);
+  transform: translateY(-1px);
 }
+
+.search-bar-btn:active {
+  transform: translateY(0);
+}
+
+/* Mobile */
 
 @media (max-width: 480px) {
   .search-bar {
     flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .search-bar-input {
+    font-size: 0.9rem;
   }
 
   .search-bar-btn {

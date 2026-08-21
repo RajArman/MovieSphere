@@ -37,9 +37,7 @@ Instructions:
 `;
 
   const result = await model.generateContent(prompt);
-
   const response = await result.response;
-
   const text = response.text();
 
   return text
@@ -47,4 +45,49 @@ Instructions:
     .map((movie) => movie.trim())
     .filter(Boolean)
     .slice(0, 5);
+};
+
+export const parseNaturalLanguageMovieSearch = async (userPrompt) => {
+  const model = genAI.getGenerativeModel({
+    model: "gemini-2.5-flash",
+  });
+
+  const prompt = `
+Convert the user's movie search request into JSON filters.
+
+User request:
+${userPrompt}
+
+Return ONLY valid JSON in this exact format:
+
+{
+  "genres": [],
+  "yearFrom": null,
+  "yearTo": null,
+  "minRating": null,
+  "minRuntime": null,
+  "maxRuntime": null,
+  "sortBy": "popularity.desc"
+}
+
+Rules:
+- genres must contain genre names such as "Thriller", "Comedy", "Action", "Horror", "Drama", "Science Fiction", "Animation", "Romance", "Mystery", "Adventure".
+- yearFrom and yearTo must be numbers or null.
+- minRating must be a number or null.
+- runtime values must be minutes or null.
+- Do not include markdown.
+- Do not include explanations.
+`;
+
+  const result = await model.generateContent(prompt);
+  const response = await result.response;
+
+  let text = response.text().trim();
+
+  text = text
+    .replace(/```json/g, "")
+    .replace(/```/g, "")
+    .trim();
+
+  return JSON.parse(text);
 };
