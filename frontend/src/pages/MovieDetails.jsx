@@ -14,10 +14,12 @@ function MovieDetails() {
   const [reviews, setReviews] = useState([]);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const loadMovie = async () => {
       try {
+        setError(false);
         const movieData = await getMovieDetails(id);
         setMovie(movieData);
 
@@ -33,7 +35,7 @@ function MovieDetails() {
         const reviewData = await getMovieReviews(id);
         setReviews(reviewData.reviews);
       } catch (err) {
-      
+        setError(true);
       }
     };
 
@@ -106,6 +108,15 @@ function MovieDetails() {
 );
   }
 };
+
+ if (error)
+  return (
+    <div className="empty-state">
+      <div className="empty-state-icon">⚠️</div>
+      <h2 className="empty-state-title">Couldn't load this movie</h2>
+      <p>Please check your connection and try again.</p>
+    </div>
+  );
 
  if (!movie)
   return (
