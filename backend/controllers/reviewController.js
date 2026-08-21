@@ -1,7 +1,7 @@
 // Review controllers — to be implemented
 import Review from "../models/Review.js";
 
-export const getMovieReviews = async (req, res) => {
+export const getMovieReviews = async (req, res, next) => {
   try {
     const { tmdbId } = req.params;
 
@@ -15,14 +15,11 @@ export const getMovieReviews = async (req, res) => {
       reviews,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
-export const addReview = async (req, res) => {
+export const addReview = async (req, res, next) => {
   try {
     const { tmdbId, movieTitle, rating, comment } = req.body;
 
@@ -39,14 +36,11 @@ export const addReview = async (req, res) => {
       review,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
 
-export const deleteReview = async (req, res) => {
+export const deleteReview = async (req, res, next) => {
   try {
     const { id } = req.params;
 
@@ -60,9 +54,6 @@ export const deleteReview = async (req, res) => {
       message: "Review deleted",
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    next(error);
   }
 };
