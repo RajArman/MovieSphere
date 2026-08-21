@@ -31,29 +31,23 @@ export const addToFavorites = async (req, res, next) => {
       });
     }
 
-    const alreadyExists = favorites.movies.some(
-      (movie) => movie.tmdbId === tmdbId
+    const updated = await Favorites.findOneAndUpdate(
+      { user: req.user._id, "movies.tmdbId": { $ne: tmdbId } },
+      { $push: { movies: { tmdbId, title, posterPath } } },
+      { new: true }
     );
 
-    if (alreadyExists) {
+    if (!updated) {
       return res.status(400).json({
         success: false,
         message: "Movie already in favorites",
       });
     }
 
-    favorites.movies.push({
-      tmdbId,
-      title,
-      posterPath,
-    });
-
-    await favorites.save();
-
     res.json({
       success: true,
       message: "Movie added to favorites",
-      movies: favorites.movies,
+      movies: updated.movies,
     });
   } catch (error) {
     next(error);

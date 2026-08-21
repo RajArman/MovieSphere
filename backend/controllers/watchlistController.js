@@ -31,24 +31,23 @@ export const addToWatchlist = async (req, res, next) => {
       });
     }
 
-    const alreadyExists = watchlist.movies.some(
-      (movie) => movie.tmdbId === tmdbId
+    const updated = await Watchlist.findOneAndUpdate(
+      { user: req.user._id, "movies.tmdbId": { $ne: tmdbId } },
+      { $push: { movies: { tmdbId, title, posterPath } } },
+      { new: true }
     );
 
-    if (alreadyExists) {
+    if (!updated) {
       return res.status(400).json({
         success: false,
         message: "Movie already in watchlist",
       });
     }
 
-    watchlist.movies.push({ tmdbId, title, posterPath });
-    await watchlist.save();
-
     res.json({
       success: true,
       message: "Movie added to watchlist",
-      movies: watchlist.movies,
+      movies: updated.movies,
     });
   } catch (error) {
     next(error);
