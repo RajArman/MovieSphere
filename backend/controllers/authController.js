@@ -29,11 +29,18 @@ const formatUser = (user) => ({
   createdAt: user.createdAt,
 });
 
+const isNonEmptyString = (value) =>
+  typeof value === "string" && value.trim().length > 0;
+
 export const signup = async (req, res, next) => {
   try {
     const { username, email, password } = req.body;
 
-    if (!username || !email || !password) {
+    if (
+      !isNonEmptyString(username) ||
+      !isNonEmptyString(email) ||
+      !isNonEmptyString(password)
+    ) {
       return res.status(400).json({
         success: false,
         message: "Please provide username, email, and password",
@@ -69,7 +76,7 @@ export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!isNonEmptyString(email) || !isNonEmptyString(password)) {
       return res.status(400).json({
         success: false,
         message: "Please provide email and password",

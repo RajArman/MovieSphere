@@ -49,7 +49,7 @@ app.use("/api/favorites", favoritesRoutes);
 
 app.use(errorHandler);
 
-if (process.env.NODE_ENV !== "production") {
+if (process.env.NODE_ENV !== "production" && process.env.NODE_ENV !== "test") {
   app.listen(PORT, () => {
     console.log(
       `Server running in ${process.env.NODE_ENV || "development"} mode on port ${PORT}`
