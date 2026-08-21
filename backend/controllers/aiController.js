@@ -58,7 +58,7 @@ export const getAiMovieRecommendations = async (req, res, next) => {
     console.error("Error message:", error.message);
     console.error("Error response:", error.response?.data);
 
-    res.json({
+    res.status(503).json({
       success: true,
       fallback: true,
       movies: [

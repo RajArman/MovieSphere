@@ -3,6 +3,19 @@ import { toast } from "react-toastify";
 import MovieCard from "../components/MovieCard";
 import { getAiRecommendations } from "../services/aiApi";
 
+const formatMovies = (movies) =>
+  movies.map((movie) => ({
+    id: movie.id,
+    title: movie.title,
+    posterPath: movie.poster_path
+      ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+      : null,
+    releaseYear: movie.release_date
+      ? movie.release_date.substring(0, 4)
+      : "N/A",
+    rating: movie.vote_average?.toFixed(1),
+  }));
+
 function AiRecommendations() {
   const [prompt, setPrompt] = useState("");
   const [movies, setMovies] = useState([]);
@@ -31,22 +44,17 @@ function AiRecommendations() {
         return;
       }
 
-      const formattedMovies = data.movies.map((movie) => ({
-        id: movie.id,
-        title: movie.title,
-        posterPath: movie.poster_path
-          ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-          : null,
-        releaseYear: movie.release_date
-          ? movie.release_date.substring(0, 4)
-          : "N/A",
-        rating: movie.vote_average?.toFixed(1),
-      }));
-
-      setMovies(formattedMovies);
+      setMovies(formatMovies(data.movies));
       toast.success("Recommendations ready!");
     } catch (error) {
-      toast.error(error.response?.data?.message || "Something went wrong.");
+      const data = error.response?.data;
+
+      if (data?.fallback && data?.movies?.length > 0) {
+        toast.info("Gemini is temporarily unavailable. Showing backup recommendations.");
+        setMovies(formatMovies(data.movies));
+      } else {
+        toast.error(data?.message || "Something went wrong.");
+      }
     } finally {
       setLoading(false);
     }
