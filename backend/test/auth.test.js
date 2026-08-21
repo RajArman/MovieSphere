@@ -213,3 +213,46 @@ describe("GET /api/auth/me (protect middleware)", () => {
     });
   });
 });
+
+describe("PUT /api/auth/profile", () => {
+  const signupAndGetCookie = async () => {
+    const signupRes = await request(app)
+      .post("/api/auth/signup")
+      .send(validUser);
+    return signupRes.headers["set-cookie"];
+  };
+
+  it("updates the username and email for a valid request", async () => {
+    const cookie = await signupAndGetCookie();
+
+    const res = await request(app)
+      .put("/api/auth/profile")
+      .set("Cookie", cookie)
+      .send({ username: "updatedName", email: "updated@example.com" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.user).toMatchObject({
+      username: "updatedName",
+      email: "updated@example.com",
+    });
+  });
+
+  it("rejects a non-string email instead of treating it as a query operator", async () => {
+    const cookie = await signupAndGetCookie();
+
+    const res = await request(app)
+      .put("/api/auth/profile")
+      .set("Cookie", cookie)
+      .send({ username: "someName", email: { $exists: true } });
+
+    // Before the fix, `{ $exists: true }` reached
+    // `User.findOne({ $or: [...], _id: { $ne: req.user._id } })` as a
+    // query operator. Now it's rejected before the query runs, and the
+    // signed-in user's own profile is left untouched.
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("Username and email are required");
+
+    const stillOriginal = await User.findOne({ email: validUser.email });
+    expect(stillOriginal).not.toBeNull();
+  });
+});

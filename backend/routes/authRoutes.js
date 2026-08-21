@@ -1,12 +1,15 @@
-import express from 'express';
-import rateLimit from 'express-rate-limit';
+import express from "express";
+import rateLimit from "express-rate-limit";
 import {
   signup,
   login,
   logout,
   getCurrentUser,
-} from '../controllers/authController.js';
-import protect from '../middleware/authMiddleware.js';
+  updateProfile,
+  changePassword,
+  deleteAccount,
+} from "../controllers/authController.js";
+import protect from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -21,9 +24,16 @@ const authLimiter = rateLimit({
   },
 });
 
-router.post('/signup', authLimiter, signup);
-router.post('/login', authLimiter, login);
-router.post('/logout', logout);
-router.get('/me', protect, getCurrentUser);
+router.post("/signup", authLimiter, signup);
+router.post("/login", authLimiter, login);
+router.post("/logout", logout);
+
+router.get("/me", protect, getCurrentUser);
+
+router.put("/profile", protect, updateProfile);
+
+router.put("/change-password", protect, changePassword);
+
+router.delete("/delete-account", protect, deleteAccount);
 
 export default router;

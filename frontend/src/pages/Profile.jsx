@@ -1,77 +1,227 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { getWatchlist, getFavorites } from "../services/userMovieApi";
+import { deleteAccount } from "../services/authApi";
+import { toast } from "react-toastify";
 import "./Profile.css";
 
 function Profile() {
-  const { user } = useAuth();
+  const { user, logout, updateProfile, changePassword } = useAuth();
+  const navigate = useNavigate();
 
-  const [watchlistCount, setWatchlistCount] = useState(0);
-  const [favoritesCount, setFavoritesCount] = useState(0);
+  const [username, setUsername] = useState(user?.username || "");
+  const [email, setEmail] = useState(user?.email || "");
 
-  useEffect(() => {
-    const loadStats = async () => {
-      try {
-        const watchlist = await getWatchlist();
-        const favorites = await getFavorites();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [deletePassword, setDeletePassword] = useState("");
 
-        setWatchlistCount(watchlist.length);
-        setFavoritesCount(favorites.length);
-      } catch (error) {
-       
-      }
-    };
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
-    loadStats();
-  }, []);
+  const handleUpdateProfile = async (e) => {
+    e.preventDefault();
 
-  if (!user) return null;
+    try {
+      await updateProfile(username, email);
 
-  const initials = user.username
-    ? user.username.charAt(0).toUpperCase()
-    : "U";
+      toast.success("Profile updated successfully");
+      setEditingProfile(false);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Could not update profile"
+      );
+    }
+  };
 
-  const memberSince = user.createdAt
-    ? new Date(user.createdAt).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "";
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+
+    try {
+      await changePassword(currentPassword, newPassword);
+
+      toast.success("Password changed successfully");
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setChangingPassword(false);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Could not change password"
+      );
+    }
+  };
+
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+
+    const confirmed = window.confirm(
+      "Are you sure you want to permanently delete your account? This will also delete your watchlist, favorites, and reviews. This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteAccount(deletePassword);
+
+      toast.success("Account deleted successfully");
+
+      navigate("/");
+
+      // Clear auth state and cookie
+      await logout();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Could not delete account"
+      );
+    }
+  };
 
   return (
     <div className="page">
-      <div className="page-header">
-        <h1 className="page-title">Profile</h1>
-        <p className="page-subtitle">Your MovieSphere activity</p>
-      </div>
+      <h1 className="page-title">My Profile</h1>
 
       <div className="profile-card">
-        <div className="profile-avatar">{initials}</div>
+        <div className="profile-avatar">
+          {user?.username?.charAt(0).toUpperCase()}
+        </div>
 
-        <h2 className="profile-name">{user.username}</h2>
-        <p className="profile-email">{user.email}</p>
+        <h2 className="profile-name">{user?.username}</h2>
 
-        {memberSince && (
-          <p className="profile-since">Member since {memberSince}</p>
+        <p className="profile-email">{user?.email}</p>
+
+        <p className="profile-since">
+          Member since{" "}
+          {user?.createdAt
+            ? new Date(user.createdAt).toLocaleDateString()
+            : "Recently"}
+        </p>
+
+        <div className="profile-actions">
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              setEditingProfile(!editingProfile);
+              setChangingPassword(false);
+              setDeletingAccount(false);
+            }}
+          >
+            {editingProfile ? "Cancel" : "Edit Profile"}
+          </button>
+
+          <button
+            className="btn btn-outline"
+            onClick={() => {
+              setChangingPassword(!changingPassword);
+              setEditingProfile(false);
+              setDeletingAccount(false);
+            }}
+          >
+            {changingPassword ? "Cancel" : "Change Password"}
+          </button>
+
+          <button
+            className="btn btn-danger"
+            onClick={() => {
+              setDeletingAccount(!deletingAccount);
+              setEditingProfile(false);
+              setChangingPassword(false);
+            }}
+          >
+            {deletingAccount ? "Cancel" : "Delete Account"}
+          </button>
+        </div>
+
+        {editingProfile && (
+          <form
+            className="profile-form"
+            onSubmit={handleUpdateProfile}
+          >
+            <h3>Edit Profile</h3>
+
+            <input
+              type="text"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+
+            <button className="btn btn-primary" type="submit">
+              Save Changes
+            </button>
+          </form>
         )}
 
-        <div className="profile-stats">
-          <div className="profile-stat">
-            <div className="profile-stat-value">{watchlistCount}</div>
-            <div className="profile-stat-label">Watchlist</div>
-          </div>
+        {changingPassword && (
+          <form
+            className="profile-form"
+            onSubmit={handleChangePassword}
+          >
+            <h3>Change Password</h3>
 
-          <div className="profile-stat">
-            <div className="profile-stat-value">{favoritesCount}</div>
-            <div className="profile-stat-label">Favorites</div>
-          </div>
+            <input
+              type="password"
+              placeholder="Current Password"
+              value={currentPassword}
+              onChange={(e) =>
+                setCurrentPassword(e.target.value)
+              }
+              required
+            />
 
-          <div className="profile-stat">
-            <div className="profile-stat-value">Active</div>
-            <div className="profile-stat-label">Status</div>
-          </div>
-        </div>
+            <input
+              type="password"
+              placeholder="New Password"
+              value={newPassword}
+              onChange={(e) =>
+                setNewPassword(e.target.value)
+              }
+              required
+            />
+
+            <button className="btn btn-primary" type="submit">
+              Update Password
+            </button>
+          </form>
+        )}
+
+        {deletingAccount && (
+          <form
+            className="profile-form delete-account-form"
+            onSubmit={handleDeleteAccount}
+          >
+            <h3>⚠️ Delete Account</h3>
+
+            <p className="delete-warning">
+              Enter your current password to permanently delete your
+              account, watchlist, favorites, and reviews.
+            </p>
+
+            <input
+              type="password"
+              placeholder="Current Password"
+              value={deletePassword}
+              onChange={(e) =>
+                setDeletePassword(e.target.value)
+              }
+              required
+            />
+
+            <button className="btn btn-danger" type="submit">
+              Permanently Delete Account
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );
