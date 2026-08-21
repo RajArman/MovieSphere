@@ -1,23 +1,37 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import MovieCard from "../components/MovieCard";
+import Loader from "../components/Loader";
 import { getWatchlist } from "../services/userMovieApi";
 
 function Watchlist() {
   const [movies, setMovies] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     const loadWatchlist = async () => {
-      const data = await getWatchlist();
+      try {
+        setLoading(true);
+        setError(false);
 
-      const formatted = data.map((movie) => ({
-        id: movie.tmdbId,
-        title: movie.title,
-        posterPath: movie.posterPath
-          ? `https://image.tmdb.org/t/p/w500${movie.posterPath}`
-          : null,
-      }));
+        const data = await getWatchlist();
 
-      setMovies(formatted);
+        const formatted = data.map((movie) => ({
+          id: movie.tmdbId,
+          title: movie.title,
+          posterPath: movie.posterPath
+            ? `https://image.tmdb.org/t/p/w500${movie.posterPath}`
+            : null,
+        }));
+
+        setMovies(formatted);
+      } catch {
+        setError(true);
+        toast.error("Failed to load your watchlist. Please try again.");
+      } finally {
+        setLoading(false);
+      }
     };
 
     loadWatchlist();
@@ -30,7 +44,15 @@ function Watchlist() {
         <p className="page-subtitle">Movies you plan to watch</p>
       </div>
 
-      {movies.length > 0 ? (
+      {loading ? (
+        <Loader text="Loading your watchlist..." />
+      ) : error ? (
+        <div className="empty-state">
+          <div className="empty-state-icon">⚠️</div>
+          <h2 className="empty-state-title">Couldn't load your watchlist</h2>
+          <p>Please check your connection and try again.</p>
+        </div>
+      ) : movies.length > 0 ? (
         <div className="grid-movies">
           {movies.map((movie) => (
             <MovieCard key={movie.id} movie={movie} />
