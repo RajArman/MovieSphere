@@ -22,7 +22,9 @@ function AiRecommendations() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  const handleRecommend = async () => {
+  const handleRecommend = async (e) => {
+    e?.preventDefault();
+
     if (!prompt.trim()) {
       toast.error("Please enter what kind of movie you want.");
       return;
@@ -79,7 +81,7 @@ function AiRecommendations() {
           </p>
         </div>
 
-        <div className="hero-search">
+        <form className="hero-search" onSubmit={handleRecommend}>
           <input
             className="search-input"
             value={prompt}
@@ -87,14 +89,10 @@ function AiRecommendations() {
             placeholder="Example: mind-bending thriller with strong ending"
           />
 
-          <button
-            className="btn btn-primary"
-            onClick={handleRecommend}
-            disabled={loading}
-          >
+          <button className="btn btn-primary" type="submit" disabled={loading}>
             {loading ? "Finding..." : "Recommend"}
           </button>
-        </div>
+        </form>
 
         <div style={{ marginTop: "1rem", opacity: 0.85 }}>
           Try: <strong>movies like Interstellar</strong>,{" "}
