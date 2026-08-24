@@ -8,24 +8,25 @@ import {
   getTopRatedMovies,
   getUpcomingMovies,
 } from "../services/movieApi";
+import type { MovieCardMovie, TmdbMovie } from "../types/movie";
 import "./Home.css";
 
 function Home() {
-  const [trendingMovies, setTrendingMovies] = useState([]);
-  const [popularMovies, setPopularMovies] = useState([]);
-  const [topRatedMovies, setTopRatedMovies] = useState([]);
-  const [upcomingMovies, setUpcomingMovies] = useState([]);
+  const [trendingMovies, setTrendingMovies] = useState<MovieCardMovie[]>([]);
+  const [popularMovies, setPopularMovies] = useState<MovieCardMovie[]>([]);
+  const [topRatedMovies, setTopRatedMovies] = useState<MovieCardMovie[]>([]);
+  const [upcomingMovies, setUpcomingMovies] = useState<MovieCardMovie[]>([]);
   const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
 
-  const handleSearch = (query) => {
+  const handleSearch = (query: string) => {
     if (!query.trim()) return;
 
     navigate(`/search?query=${encodeURIComponent(query)}`);
   };
 
-  const formatMovies = (movies = []) => {
+  const formatMovies = (movies: TmdbMovie[] = []): MovieCardMovie[] => {
     return movies.map((movie) => ({
       id: movie.id,
       title: movie.title,
@@ -70,7 +71,11 @@ function Home() {
     loadMovies();
   }, []);
 
-  const renderMovieSection = (title, movies, category) => (
+  const renderMovieSection = (
+    title: string,
+    movies: MovieCardMovie[],
+    category: string
+  ) => (
     <section className="section">
       <div className="section-header">
         <h2 className="section-title">{title}</h2>

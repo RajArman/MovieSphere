@@ -1,6 +1,10 @@
 import './Loader.css'
 
-function Loader({ text = 'Loading...' }) {
+interface LoaderProps {
+  text?: string
+}
+
+function Loader({ text = 'Loading...' }: LoaderProps) {
   return (
     <div className="loader-container">
       <div className="loader-spinner" />

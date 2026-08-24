@@ -1,10 +1,15 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import './SearchBar.css'
 
-function SearchBar({ onSearch, placeholder = 'Search movies...' }) {
+interface SearchBarProps {
+  onSearch?: (query: string) => void
+  placeholder?: string
+}
+
+function SearchBar({ onSearch, placeholder = 'Search movies...' }: SearchBarProps) {
   const [query, setQuery] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (onSearch) {
       onSearch(query.trim())

@@ -3,19 +3,42 @@ import {
   useContext,
   useState,
   useEffect,
+  type ReactNode,
 } from "react";
 
 import api from "../services/api";
+import type { User, AuthUserResponse } from "../types/user";
+import type { ApiMessageResponse } from "../types/api";
 
-const AuthContext = createContext(null);
+interface AuthContextValue {
+  user: User | null;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<AuthUserResponse>;
+  signup: (
+    username: string,
+    email: string,
+    password: string
+  ) => Promise<AuthUserResponse>;
+  updateProfile: (
+    username: string,
+    email: string
+  ) => Promise<AuthUserResponse>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<ApiMessageResponse>;
+  logout: () => Promise<void>;
+}
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   const checkAuth = async () => {
     try {
-      const { data } = await api.get("/auth/me");
+      const { data } = await api.get<AuthUserResponse>("/auth/me");
 
       setUser(data.user);
     } catch {
@@ -29,8 +52,8 @@ export function AuthProvider({ children }) {
     checkAuth();
   }, []);
 
-  const login = async (email, password) => {
-    const { data } = await api.post(
+  const login = async (email: string, password: string) => {
+    const { data } = await api.post<AuthUserResponse>(
       "/auth/login",
       {
         email,
@@ -44,11 +67,11 @@ export function AuthProvider({ children }) {
   };
 
   const signup = async (
-    username,
-    email,
-    password
+    username: string,
+    email: string,
+    password: string
   ) => {
-    const { data } = await api.post(
+    const { data } = await api.post<AuthUserResponse>(
       "/auth/signup",
       {
         username,
@@ -63,10 +86,10 @@ export function AuthProvider({ children }) {
   };
 
   const updateProfile = async (
-    username,
-    email
+    username: string,
+    email: string
   ) => {
-    const { data } = await api.put(
+    const { data } = await api.put<AuthUserResponse>(
       "/auth/profile",
       {
         username,
@@ -80,10 +103,10 @@ export function AuthProvider({ children }) {
   };
 
   const changePassword = async (
-    currentPassword,
-    newPassword
+    currentPassword: string,
+    newPassword: string
   ) => {
-    const { data } = await api.put(
+    const { data } = await api.put<ApiMessageResponse>(
       "/auth/change-password",
       {
         currentPassword,

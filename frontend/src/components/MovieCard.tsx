@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom'
+import type { MovieCardMovie } from '../types/movie'
 import './MovieCard.css'
 
-function MovieCard({ movie }) {
+interface MovieCardProps {
+  movie: MovieCardMovie
+}
+
+function MovieCard({ movie }: MovieCardProps) {
   const { id, title, posterPath, releaseYear, rating } = movie
 
   return (

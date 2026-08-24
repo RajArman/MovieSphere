@@ -1,9 +1,22 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { deleteAccount } from "../services/authApi";
 import { toast } from "react-toastify";
 import "./Profile.css";
+
+function getResponseErrorMessage(error: unknown): string | undefined {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'response' in error
+  ) {
+    const response = (error as { response?: { data?: { message?: string } } }).response
+    return response?.data?.message
+  }
+
+  return undefined
+}
 
 function Profile() {
   const { user, logout, updateProfile, changePassword } = useAuth();
@@ -20,7 +33,7 @@ function Profile() {
   const [changingPassword, setChangingPassword] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
 
-  const handleUpdateProfile = async (e) => {
+  const handleUpdateProfile = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
@@ -29,13 +42,11 @@ function Profile() {
       toast.success("Profile updated successfully");
       setEditingProfile(false);
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Could not update profile"
-      );
+      toast.error(getResponseErrorMessage(error) || "Could not update profile");
     }
   };
 
-  const handleChangePassword = async (e) => {
+  const handleChangePassword = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     try {
@@ -47,13 +58,11 @@ function Profile() {
       setNewPassword("");
       setChangingPassword(false);
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Could not change password"
-      );
+      toast.error(getResponseErrorMessage(error) || "Could not change password");
     }
   };
 
-  const handleDeleteAccount = async (e) => {
+  const handleDeleteAccount = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const confirmed = window.confirm(
@@ -72,9 +81,7 @@ function Profile() {
       // Clear auth state and cookie
       await logout();
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Could not delete account"
-      );
+      toast.error(getResponseErrorMessage(error) || "Could not delete account");
     }
   };
 

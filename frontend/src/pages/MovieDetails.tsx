@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getMovieDetails, getMovieVideos } from "../services/movieApi";
 import {
@@ -13,17 +13,32 @@ import {
   deleteReview,
 } from "../services/reviewApi";
 import { useAuth } from "../context/AuthContext";
+import type { TmdbMovie } from "../types/movie";
+import type { Review } from "../types/review";
 import "./MovieDetails.css";
 import { toast } from "react-toastify";
 
+function getResponseErrorMessage(error: unknown): string | undefined {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error
+  ) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    return response?.data?.message;
+  }
+
+  return undefined;
+}
+
 function MovieDetails() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const [movie, setMovie] = useState(null);
+  const [movie, setMovie] = useState<TmdbMovie | null>(null);
   const [trailer, setTrailer] = useState("");
-  const [reviews, setReviews] = useState([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [isInWatchlist, setIsInWatchlist] = useState(false);
@@ -33,10 +48,10 @@ function MovieDetails() {
     const loadMovie = async () => {
       try {
         setError(false);
-        const movieData = await getMovieDetails(id);
+        const movieData = await getMovieDetails(id!);
         setMovie(movieData);
 
-        const videoData = await getMovieVideos(id);
+        const videoData = await getMovieVideos(id!);
 
         const officialTrailer = videoData.results.find(
           (video) =>
@@ -52,7 +67,7 @@ function MovieDetails() {
           setTrailer("");
         }
 
-        const reviewData = await getMovieReviews(id);
+        const reviewData = await getMovieReviews(id!);
         setReviews(reviewData.reviews);
       } catch (err) {
         console.error("Error loading movie:", err);
@@ -118,6 +133,8 @@ function MovieDetails() {
       return;
     }
 
+    if (!movie) return;
+
     try {
       if (isInWatchlist) {
         await removeFromWatchlist(movie.id);
@@ -138,7 +155,7 @@ function MovieDetails() {
       }
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
+        getResponseErrorMessage(error) ||
           "Could not update watchlist"
       );
     }
@@ -151,6 +168,8 @@ function MovieDetails() {
       return;
     }
 
+    if (!movie) return;
+
     try {
       await addToFavorites({
         tmdbId: movie.id,
@@ -161,14 +180,16 @@ function MovieDetails() {
       toast.success("Added to favorites");
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
+        getResponseErrorMessage(error) ||
           "Could not add to favorites"
       );
     }
   };
 
-  const handleReviewSubmit = async (e) => {
+  const handleReviewSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!movie) return;
 
     try {
       await addReview({
@@ -178,7 +199,7 @@ function MovieDetails() {
         comment,
       });
 
-      const reviewData = await getMovieReviews(id);
+      const reviewData = await getMovieReviews(id!);
       setReviews(reviewData.reviews);
 
       toast.success(
@@ -188,17 +209,17 @@ function MovieDetails() {
       );
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
+        getResponseErrorMessage(error) ||
           "Could not submit review"
       );
     }
   };
 
-  const handleDeleteReview = async (reviewId) => {
+  const handleDeleteReview = async (reviewId: string) => {
     try {
       await deleteReview(reviewId);
 
-      const reviewData = await getMovieReviews(id);
+      const reviewData = await getMovieReviews(id!);
       setReviews(reviewData.reviews);
 
       setRating(5);
@@ -207,7 +228,7 @@ function MovieDetails() {
       toast.success("Review deleted");
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
+        getResponseErrorMessage(error) ||
           "Could not delete review"
       );
     }

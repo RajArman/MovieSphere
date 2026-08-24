@@ -11,12 +11,15 @@ import {
   getUpcomingMovies,
 } from "../services/movieApi";
 import Loader from "../components/Loader";
+import type { MovieCardMovie, TmdbMovie, TmdbSearchResponse } from "../types/movie";
 import "./Search.css";
 
+type SearchMode = "normal" | "ai";
+
 function Search() {
-  const [movies, setMovies] = useState([]);
+  const [movies, setMovies] = useState<MovieCardMovie[]>([]);
   const [loading, setLoading] = useState(false);
-  const [searchMode, setSearchMode] = useState("normal");
+  const [searchMode, setSearchMode] = useState<SearchMode>("normal");
   const [error, setError] = useState("");
   const [categoryTitle, setCategoryTitle] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -24,7 +27,7 @@ function Search() {
   const [activeQuery, setActiveQuery] = useState("");
   const [searchParams] = useSearchParams();
 
-  const formatMovies = (results = []) => {
+  const formatMovies = (results: TmdbMovie[] = []): MovieCardMovie[] => {
     return results.map((movie) => ({
       id: movie.id,
       title: movie.title,
@@ -41,7 +44,10 @@ function Search() {
     }));
   };
 
-  const getCategoryData = async (category, page) => {
+  const getCategoryData = async (
+    category: string,
+    page: number
+  ): Promise<TmdbSearchResponse | null> => {
     switch (category) {
       case "trending":
         return await getTrendingMovies(page);
@@ -56,7 +62,7 @@ function Search() {
     }
   };
 
-  const getCategoryTitle = (category) => {
+  const getCategoryTitle = (category: string): string => {
     switch (category) {
       case "trending":
         return "🔥 Trending Movies";
@@ -71,7 +77,11 @@ function Search() {
     }
   };
 
-  const handleSearch = async (query, page = 1, mode = searchMode) => {
+  const handleSearch = async (
+    query: string,
+    page = 1,
+    mode: SearchMode = searchMode
+  ) => {
     if (!query.trim()) return;
 
     try {
@@ -100,7 +110,7 @@ function Search() {
     }
   };
 
-  const loadCategory = async (category, page = 1) => {
+  const loadCategory = async (category: string, page = 1) => {
     try {
       setLoading(true);
       setError("");

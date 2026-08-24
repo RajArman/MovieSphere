@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
 import MovieCard from "../components/MovieCard";
 import { getAiRecommendations } from "../services/aiApi";
+import type { MovieCardMovie, TmdbMovie, AiRecommendationsResponse } from "../types/movie";
 
-const formatMovies = (movies) =>
+const formatMovies = (movies: TmdbMovie[]): MovieCardMovie[] =>
   movies.map((movie) => ({
     id: movie.id,
     title: movie.title,
@@ -16,13 +17,26 @@ const formatMovies = (movies) =>
     rating: movie.vote_average?.toFixed(1),
   }));
 
+function getAiErrorResponse(error: unknown): AiRecommendationsResponse | undefined {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error
+  ) {
+    const response = (error as { response?: { data?: AiRecommendationsResponse } }).response;
+    return response?.data;
+  }
+
+  return undefined;
+}
+
 function AiRecommendations() {
   const [prompt, setPrompt] = useState("");
-  const [movies, setMovies] = useState([]);
+  const [movies, setMovies] = useState<MovieCardMovie[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  const handleRecommend = async (e) => {
+  const handleRecommend = async (e?: FormEvent<HTMLFormElement>) => {
     e?.preventDefault();
 
     if (!prompt.trim()) {
@@ -49,7 +63,7 @@ function AiRecommendations() {
       setMovies(formatMovies(data.movies));
       toast.success("Recommendations ready!");
     } catch (error) {
-      const data = error.response?.data;
+      const data = getAiErrorResponse(error);
 
       if (data?.fallback && data?.movies?.length > 0) {
         toast.info("Gemini is temporarily unavailable. Showing backup recommendations.");

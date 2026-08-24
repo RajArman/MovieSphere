@@ -1,21 +1,21 @@
 # 🎬 MovieSphere
 
-MovieSphere is a full-stack MERN movie discovery platform that allows users to explore movies, watch trailers, save favorites, maintain a watchlist, write reviews, and receive AI-powered movie recommendations.
+MovieSphere is a full-stack MERN movie discovery platform that allows users to explore movies, watch trailers, save favorites, maintain a watchlist, write and rate reviews, and receive AI-powered movie recommendations and natural-language search. The frontend is built with React and TypeScript for improved type safety and maintainability, backed by a Node.js/Express/MongoDB API.
 
 ---
 
 ## ✨ Features
 
-- 🔐 User Authentication (JWT)
-- 🎥 Browse Trending, Popular and Top Rated Movies
-- 🔍 Search Movies
-- 📄 Movie Details Page
+- 🔐 User Authentication (JWT, with signup/login/profile/change password/delete account)
+- 🎥 Browse Trending, Popular, Top Rated and Upcoming Movies
+- 🔍 Search Movies (title search and AI natural-language search)
+- 📄 Movie Details Page with Trailers
 - ▶️ Watch Official Movie Trailers
 - ❤️ Add Movies to Favorites
 - 📋 Add Movies to Watchlist
-- ⭐ Write and Delete Reviews
+- ⭐ Write, Edit and Delete Reviews (1–5 star ratings with average rating display)
 - 🤖 AI Movie Recommendations (Gemini API with fallback support)
-- 👤 User Profile
+- 👤 User Profile Management
 - 🔔 Toast Notifications
 - 📱 Responsive Design
 
@@ -25,6 +25,8 @@ MovieSphere is a full-stack MERN movie discovery platform that allows users to e
 
 ### Frontend
 - React
+- TypeScript
+- Vite
 - React Router
 - Axios
 - React Toastify
@@ -129,7 +131,6 @@ Add screenshots of:
 
 ## 🌟 Future Improvements
 
-- Edit Reviews
 - Infinite Scroll
 - Movie Recommendations based on Watchlist
 - Advanced Filters

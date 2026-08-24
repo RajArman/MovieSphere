@@ -4,12 +4,17 @@ import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
 import "./Navbar.css";
 
+interface NavLinkItem {
+  to: string;
+  label: string;
+}
+
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const navLinks = [
+  const navLinks: NavLinkItem[] = [
     { to: "/", label: "Home" },
     { to: "/search", label: "Search" },
     { to: "/ai", label: "AI" },

@@ -2,20 +2,21 @@ import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import MovieCard from "../components/MovieCard";
 import Loader from "../components/Loader";
-import { getWatchlist } from "../services/userMovieApi";
+import { getFavorites } from "../services/userMovieApi";
+import type { MovieCardMovie } from "../types/movie";
 
-function Watchlist() {
-  const [movies, setMovies] = useState([]);
+function Favorites() {
+  const [movies, setMovies] = useState<MovieCardMovie[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    const loadWatchlist = async () => {
+    const loadFavorites = async () => {
       try {
         setLoading(true);
         setError(false);
 
-        const data = await getWatchlist();
+        const data = await getFavorites();
 
         const formatted = data.map((movie) => ({
           id: movie.tmdbId,
@@ -28,28 +29,28 @@ function Watchlist() {
         setMovies(formatted);
       } catch {
         setError(true);
-        toast.error("Failed to load your watchlist. Please try again.");
+        toast.error("Failed to load your favorites. Please try again.");
       } finally {
         setLoading(false);
       }
     };
 
-    loadWatchlist();
+    loadFavorites();
   }, []);
 
   return (
     <div className="page">
       <div className="page-header">
-        <h1 className="page-title">My Watchlist</h1>
-        <p className="page-subtitle">Movies you plan to watch</p>
+        <h1 className="page-title">My Favorites</h1>
+        <p className="page-subtitle">Movies you love</p>
       </div>
 
       {loading ? (
-        <Loader text="Loading your watchlist..." />
+        <Loader text="Loading your favorites..." />
       ) : error ? (
         <div className="empty-state">
           <div className="empty-state-icon">⚠️</div>
-          <h2 className="empty-state-title">Couldn't load your watchlist</h2>
+          <h2 className="empty-state-title">Couldn't load your favorites</h2>
           <p>Please check your connection and try again.</p>
         </div>
       ) : movies.length > 0 ? (
@@ -60,13 +61,13 @@ function Watchlist() {
         </div>
       ) : (
         <div className="empty-state">
-          <div className="empty-state-icon">📋</div>
-          <h2 className="empty-state-title">Your watchlist is empty</h2>
-          <p>Add movies to your watchlist to keep track of what you want to see</p>
+          <div className="empty-state-icon">❤️</div>
+          <h2 className="empty-state-title">No favorites yet</h2>
+          <p>Mark movies as favorites to build your personal collection</p>
         </div>
       )}
     </div>
   );
 }
 
-export default Watchlist;
+export default Favorites;
