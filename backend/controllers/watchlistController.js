@@ -1,4 +1,3 @@
-// Watchlist controllers — to be implemented
 import Watchlist from "../models/Watchlist.js";
 
 export const getWatchlist = async (req, res, next) => {

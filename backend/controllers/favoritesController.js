@@ -1,4 +1,3 @@
-// Favorites controllers — to be implemented
 import Favorites from "../models/Favorites.js";
 
 export const getFavorites = async (req, res, next) => {
