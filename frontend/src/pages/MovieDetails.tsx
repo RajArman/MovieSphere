@@ -1,6 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getMovieDetails, getMovieVideos } from "../services/movieApi";
+import {
+  getMovieDetails,
+  getMovieVideos,
+  getMovieCredits,
+  getMovieRecommendations,
+} from "../services/movieApi";
+import MovieCard from "../components/MovieCard";
 import {
   addToWatchlist,
   removeFromWatchlist,
@@ -13,7 +19,7 @@ import {
   deleteReview,
 } from "../services/reviewApi";
 import { useAuth } from "../context/AuthContext";
-import type { TmdbMovie } from "../types/movie";
+import type { MovieCardMovie, TmdbCreditsResponse, TmdbMovie } from "../types/movie";
 import type { Review } from "../types/review";
 import "./MovieDetails.css";
 import { toast } from "react-toastify";
@@ -38,6 +44,8 @@ function MovieDetails() {
 
   const [movie, setMovie] = useState<TmdbMovie | null>(null);
   const [trailer, setTrailer] = useState("");
+  const [credits, setCredits] = useState<TmdbCreditsResponse | null>(null);
+  const [similar, setSimilar] = useState<MovieCardMovie[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
@@ -69,6 +77,26 @@ function MovieDetails() {
 
         const reviewData = await getMovieReviews(id!);
         setReviews(reviewData.reviews);
+
+        // Cast and "More like this" are extras: a failure must not hide the page.
+        const [creditsResult, similarResult] = await Promise.allSettled([
+          getMovieCredits(id!),
+          getMovieRecommendations(id!),
+        ]);
+        setCredits(creditsResult.status === "fulfilled" ? creditsResult.value : null);
+        setSimilar(
+          similarResult.status === "fulfilled"
+            ? similarResult.value.results.slice(0, 6).map((item) => ({
+                id: item.id,
+                title: item.title,
+                posterPath: item.poster_path
+                  ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
+                  : null,
+                releaseYear: item.release_date?.substring(0, 4) || "N/A",
+                rating: item.vote_average ? item.vote_average.toFixed(1) : "N/A",
+              }))
+            : []
+        );
       } catch (err) {
         console.error("Error loading movie:", err);
         setError(true);
@@ -292,6 +320,23 @@ function MovieDetails() {
             {movie.overview}
           </p>
 
+          {credits && credits.directors.length > 0 && (
+            <p className="movie-details-overview">
+              <strong>Director:</strong>{" "}
+              {credits.directors.map((d) => d.name).join(", ")}
+            </p>
+          )}
+
+          {credits && credits.cast.length > 0 && (
+            <p className="movie-details-overview">
+              <strong>Cast:</strong>{" "}
+              {credits.cast
+                .slice(0, 8)
+                .map((c) => (c.character ? `${c.name} (${c.character})` : c.name))
+                .join(", ")}
+            </p>
+          )}
+
           <div className="movie-details-actions">
             <button
               className="btn btn-primary"
@@ -507,6 +552,18 @@ function MovieDetails() {
             )}
           </div>
         </section>
+
+        {similar.length > 0 && (
+          <section>
+            <hr className="section-divider" />
+            <h2 className="movie-section-title">More Like This</h2>
+            <div className="grid-movies">
+              {similar.map((item) => (
+                <MovieCard key={item.id} movie={item} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

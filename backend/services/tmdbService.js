@@ -115,3 +115,15 @@ export const fetchMovieVideos = async (movieId) => {
   const response = await tmdbApi.get(`/movie/${movieId}/videos`);
   return response.data;
 };
+
+export const fetchMovieCredits = async (movieId) => {
+  const response = await tmdbApi.get(`/movie/${movieId}/credits`);
+  return response.data;
+};
+
+export const fetchMovieRecommendations = async (movieId, page = 1) => {
+  const response = await tmdbApi.get(`/movie/${movieId}/recommendations`, {
+    params: { page },
+  });
+  return response.data;
+};

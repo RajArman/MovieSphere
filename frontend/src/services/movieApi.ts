@@ -3,6 +3,7 @@ import type {
   TmdbSearchResponse,
   TmdbMovie,
   TmdbVideosResponse,
+  TmdbCreditsResponse,
   NaturalLanguageSearchResponse,
 } from "../types/movie";
 
@@ -67,5 +68,19 @@ export const getMovieVideos = async (
   id: string | number
 ): Promise<TmdbVideosResponse> => {
   const res = await api.get(`/movies/${id}/videos`);
+  return res.data;
+};
+
+export const getMovieCredits = async (
+  id: string | number
+): Promise<TmdbCreditsResponse> => {
+  const res = await api.get(`/movies/${id}/credits`);
+  return res.data;
+};
+
+export const getMovieRecommendations = async (
+  id: string | number
+): Promise<TmdbSearchResponse> => {
+  const res = await api.get(`/movies/${id}/recommendations`);
   return res.data;
 };

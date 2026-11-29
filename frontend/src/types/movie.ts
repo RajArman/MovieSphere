@@ -41,6 +41,20 @@ export interface TmdbVideo {
   name?: string;
 }
 
+// Trimmed /movie/:id/credits response from the backend.
+export interface TmdbCastMember {
+  id: number;
+  name: string;
+  character?: string;
+  profile_path: string | null;
+}
+
+export interface TmdbCreditsResponse {
+  id: number;
+  cast: TmdbCastMember[];
+  directors: { id: number; name: string }[];
+}
+
 export interface TmdbVideosResponse {
   id: number;
   results: TmdbVideo[];
