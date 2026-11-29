@@ -235,9 +235,9 @@ export const changePassword = async (req, res, next) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-    user.password = hashedPassword;
+    // Assign the plain password: the pre-save hook hashes it (hashing here too
+    // stored a hash of a hash and locked the user out).
+    user.password = newPassword;
 
     await user.save();
 
