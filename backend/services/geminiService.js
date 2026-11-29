@@ -5,7 +5,9 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 export const getMovieNamesFromPrompt = async (
   userPrompt,
   favoriteMovies = [],
-  watchlistMovies = []
+  watchlistMovies = [],
+  likedRatedMovies = [],
+  dislikedRatedMovies = []
 ) => {
   const model = genAI.getGenerativeModel({
     model: "gemini-2.5-flash",
@@ -23,13 +25,20 @@ ${favoriteMovies.length > 0 ? favoriteMovies.join(", ") : "None"}
 Movies in the user's watchlist:
 ${watchlistMovies.length > 0 ? watchlistMovies.join(", ") : "None"}
 
+Movies the user rated highly (4-5 stars):
+${likedRatedMovies.length > 0 ? likedRatedMovies.join(", ") : "None"}
+
+Movies the user rated poorly (1-2 stars):
+${dislikedRatedMovies.length > 0 ? dislikedRatedMovies.join(", ") : "None"}
+
 Instructions:
 
 - The user's current request has the highest priority.
 - Use favorite movies as a strong signal of the user's taste.
 - Use watchlist movies as an additional signal of the user's interests.
+- Use highly rated movies as a strong signal of taste; avoid movies similar to poorly rated ones.
 - Recommend movies that match both the current request and the user's preferences.
-- Do not recommend movies already present in the user's favorites or watchlist.
+- Do not recommend movies the user has already favorited, watchlisted or rated.
 - Return only 5 movie names.
 - Do not add numbering.
 - Do not add explanations.
@@ -42,7 +51,7 @@ Instructions:
 
   return text
     .split("\n")
-    .map((movie) => movie.trim())
+    .map((movie) => movie.replace(/^\s*(?:\d+[.)]|[-*])\s*/, "").trim())
     .filter(Boolean)
     .slice(0, 5);
 };

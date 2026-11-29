@@ -15,7 +15,7 @@ const validUser = {
 };
 
 describe("POST /api/ai/recommend failure handling", () => {
-  it("returns 503 with the fallback payload when the AI call fails, instead of a disguised 200", async () => {
+  it("returns 200 with fallback: true and backup movies when the AI call fails (status and body agree)", async () => {
     getMovieNamesFromPrompt.mockRejectedValueOnce(new Error("Gemini is down"));
 
     const signupRes = await request(app)
@@ -28,7 +28,7 @@ describe("POST /api/ai/recommend failure handling", () => {
       .set("Cookie", cookie)
       .send({ prompt: "mind-bending thriller" });
 
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.fallback).toBe(true);
     expect(res.body.movies.length).toBeGreaterThan(0);

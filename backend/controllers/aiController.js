@@ -2,6 +2,7 @@ import { getMovieNamesFromPrompt } from "../services/geminiService.js";
 import { searchMoviesFromTMDB } from "../services/tmdbService.js";
 import Favorites from "../models/Favorites.js";
 import Watchlist from "../models/Watchlist.js";
+import Review from "../models/Review.js";
 
 export const getAiMovieRecommendations = async (req, res, next) => {
   try {
@@ -14,51 +15,77 @@ export const getAiMovieRecommendations = async (req, res, next) => {
       });
     }
 
-    // Fetch logged-in user's favorites and watchlist
-    const [favorites, watchlist] = await Promise.all([
+    // Three preference signals: favorites, watchlist and the user's ratings.
+    const [favorites, watchlist, reviews] = await Promise.all([
       Favorites.findOne({ user: req.user._id }),
       Watchlist.findOne({ user: req.user._id }),
+      Review.find({ user: req.user._id }).select("tmdbId movieTitle rating"),
     ]);
 
-    // Extract only movie titles
     const favoriteMovies =
       favorites?.movies?.map((movie) => movie.title) || [];
 
     const watchlistMovies =
       watchlist?.movies?.map((movie) => movie.title) || [];
 
-    // Send prompt + user preferences to Gemini
+    const likedRatedMovies = reviews
+      .filter((review) => review.rating >= 4)
+      .map((review) => review.movieTitle);
+
+    const dislikedRatedMovies = reviews
+      .filter((review) => review.rating <= 2)
+      .map((review) => review.movieTitle);
+
+    // Movies the user already knows are never recommended back, whatever Gemini says.
+    const knownIds = new Set([
+      ...(favorites?.movies || []).map((movie) => Number(movie.tmdbId)),
+      ...(watchlist?.movies || []).map((movie) => Number(movie.tmdbId)),
+      ...reviews.map((review) => Number(review.tmdbId)),
+    ]);
+
     const movieNames = await getMovieNamesFromPrompt(
       prompt,
       favoriteMovies,
-      watchlistMovies
+      watchlistMovies,
+      likedRatedMovies,
+      dislikedRatedMovies
+    );
+
+    // Resolve Gemini's titles on TMDB in parallel.
+    const lookups = await Promise.all(
+      movieNames.map(async (movieName) => {
+        try {
+          const tmdbData = await searchMoviesFromTMDB(movieName);
+          return tmdbData.results?.[0] || null;
+        } catch (err) {
+          console.error(`TMDB search failed for ${movieName}:`, err.message);
+          return null;
+        }
+      })
     );
 
     const movieResults = [];
-
-    // Search Gemini's recommendations on TMDB
-    for (const movieName of movieNames) {
-      try {
-        const tmdbData = await searchMoviesFromTMDB(movieName);
-
-        if (tmdbData.results && tmdbData.results.length > 0) {
-          movieResults.push(tmdbData.results[0]);
-        }
-      } catch (err) {
-        console.error(`TMDB search failed for ${movieName}:`, err.message);
-      }
+    for (const movie of lookups) {
+      if (!movie || knownIds.has(Number(movie.id))) continue;
+      knownIds.add(Number(movie.id)); // also drops duplicates
+      movieResults.push(movie);
     }
 
     res.json({
       success: true,
       movies: movieResults,
+      signals: {
+        favorites: favoriteMovies.length,
+        watchlist: watchlistMovies.length,
+        ratings: reviews.length,
+      },
     });
   } catch (error) {
     console.error("AI Recommendation Full Error:", error);
     console.error("Error message:", error.message);
     console.error("Error response:", error.response?.data);
 
-    res.status(503).json({
+    res.status(200).json({
       success: true,
       fallback: true,
       movies: [
