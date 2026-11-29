@@ -8,6 +8,8 @@ import {
   fetchMovieVideos,
   fetchMovieGenres,
   discoverMoviesFromTMDB,
+  fetchMovieCredits,
+  fetchMovieRecommendations,
 } from "../services/tmdbService.js";
 
 import { parseNaturalLanguageMovieSearch } from "../services/geminiService.js";
@@ -135,6 +137,34 @@ export const getMovieDetails = async (req, res, next) => {
 export const getMovieVideos = async (req, res, next) => {
   try {
     const data = await fetchMovieVideos(req.params.id);
+    res.json(data);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMovieCredits = async (req, res, next) => {
+  try {
+    const data = await fetchMovieCredits(req.params.id);
+    // The detail page only needs the billed cast and the directors.
+    res.json({
+      id: data.id,
+      cast: (data.cast || []).slice(0, 12).map(
+        ({ id, name, character, profile_path }) => ({ id, name, character, profile_path })
+      ),
+      directors: (data.crew || [])
+        .filter((member) => member.job === "Director")
+        .map(({ id, name }) => ({ id, name })),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMovieRecommendations = async (req, res, next) => {
+  try {
+    const page = Number(req.query.page) || 1;
+    const data = await fetchMovieRecommendations(req.params.id, page);
     res.json(data);
   } catch (error) {
     next(error);

@@ -9,6 +9,8 @@ import {
   naturalLanguageSearch,
   getMovieDetails,
   getMovieVideos,
+  getMovieCredits,
+  getMovieRecommendations,
 } from "../controllers/movieController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -30,5 +32,9 @@ router.post("/natural-search", protect, naturalLanguageSearch);
 router.get("/:id", getMovieDetails);
 
 router.get("/:id/videos", getMovieVideos);
+
+router.get("/:id/credits", getMovieCredits);
+
+router.get("/:id/recommendations", getMovieRecommendations);
 
 export default router;
