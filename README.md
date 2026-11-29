@@ -2,13 +2,15 @@
 
 A full-stack AI-powered movie discovery platform built with the MERN stack, featuring personalized recommendations, movie search, watchlists, favorites, and reviews.
 
+**Live demo:** [movie-sphere-lm24.vercel.app](https://movie-sphere-lm24.vercel.app) · API: [movie-sphere-black.vercel.app](https://movie-sphere-black.vercel.app/api/health)
+
 ---
 
 ## Overview
 
 MovieSphere is a full-stack movie discovery application that helps users explore movies, manage personal collections, and get AI-powered recommendations through natural-language interactions, instead of manually browsing catalogs or scrolling through generic "top rated" lists.
 
-The platform integrates the [TMDB API](https://www.themoviedb.org/documentation/api) for real-time movie data (trending, popular, top-rated, upcoming, search, details, trailers) and the Google Gemini API for generating personalized movie suggestions and parsing natural-language search queries. Users can create an account, maintain a watchlist and a favorites collection, view detailed movie information with trailers, and write, edit and delete their own ratings and reviews.
+The platform integrates the [TMDB API](https://www.themoviedb.org/documentation/api) for real-time movie data through 11 TMDB endpoints (trending, popular, top-rated, upcoming, title search, genre list, multi-parameter discover, details, trailers, cast/credits and recommendations) and the Google Gemini API for generating personalized movie suggestions and parsing natural-language search queries. Users can create an account, maintain a watchlist and a favorites collection, view detailed movie information with trailers, and write, edit and delete their own ratings and reviews.
 
 The application follows a client-server architecture with a React + TypeScript frontend, an Express.js REST API backend, and MongoDB for persistent data storage.
 
@@ -21,10 +23,10 @@ A typical user journey through the app:
 1. **Register or log in** — a visitor creates an account or signs in; a JWT session cookie is issued and the app now knows who they are.
 2. **Discover movies** — the home page shows Trending, Popular, Top Rated and Upcoming movies pulled live from TMDB.
 3. **Search** — the user searches by title, or switches to **AI Search** and describes what they want in plain English (e.g. *"dark thriller after 2015 under 2 hours"*); Gemini turns that into structured filters that are used to query TMDB.
-4. **View movie details** — clicking a movie opens its detail page: overview, rating, runtime, release date, official trailer (if available), and the community review list.
+4. **View movie details** — clicking a movie opens its detail page: overview, rating, runtime, release date, official trailer (if available), director and cast, a "More Like This" row, and the community review list.
 5. **Manage collections** — a logged-in user can add/remove a movie to their **Watchlist** or **Favorites**, both persisted per-user in MongoDB.
 6. **Write a review** — a logged-in user can leave a 1–5 star rating with a comment for any movie; submitting again updates their existing review instead of creating a duplicate, and they can delete it.
-7. **Get AI recommendations** — on the AI Recommendations page, the user describes what they feel like watching; the backend asks Gemini for suggestions (informed by the user's own favorites/watchlist as taste signals), looks each one up on TMDB, and returns real, clickable movie cards. If Gemini is unavailable, a small curated fallback list is shown instead so the page never breaks.
+7. **Get AI recommendations** — on the AI Recommendations page, the user describes what they feel like watching; the backend asks Gemini for suggestions (informed by three preference signals: the user's favorites, watchlist and ratings), looks each one up on TMDB, and returns real, clickable movie cards. If Gemini is unavailable, a small curated fallback list is shown instead so the page never breaks.
 8. **Manage their profile** — a user can update their username/email, change their password, or permanently delete their account (which cascades to their watchlist, favorites and reviews).
 
 ---
@@ -81,9 +83,9 @@ A typical user journey through the app:
 
 ### AI Recommendation Flow
 1. User types a prompt on the AI Recommendations page → `POST /api/ai/recommend` (authenticated).
-2. The backend loads the user's current Favorites and Watchlist titles from MongoDB as taste signals.
+2. The backend loads three preference signals from MongoDB: Favorites, Watchlist and the user's ratings (4–5 stars = liked, 1–2 stars = avoid similar, 3 = neutral).
 3. `geminiService.js` sends the prompt plus those signals to Gemini and asks for 5 movie names.
-4. Each returned title is looked up on TMDB; the first match per title is kept.
+4. Each returned title is looked up on TMDB in parallel; movies the user has already favorited, watchlisted or rated are excluded by TMDB id, and duplicates are dropped. The response includes the signal counts used.
 5. The combined list is returned to the frontend and rendered as movie cards. If Gemini/TMDB calls fail, the backend responds with `fallback: true` and a small curated movie list instead of an error, and the UI shows a toast explaining recommendations are temporarily limited.
 
 The same Gemini service also powers **natural-language search** (`POST /api/movies/natural-search`): the prompt is converted into structured TMDB discover filters (genres, year range, rating, runtime, sort) instead of movie names, then passed to TMDB's `/discover/movie` endpoint.
@@ -118,6 +120,8 @@ The same Gemini service also powers **natural-language search** (`POST /api/movi
 ### Movie Details
 - Full movie information (overview, release date, runtime, rating)
 - Official YouTube trailer embed, when TMDB has one
+- Director and top cast (TMDB credits)
+- "More Like This" row of 6 related movies (TMDB recommendations)
 - Community reviews list with average rating
 - Add to Watchlist / Add to Favorites actions
 
@@ -135,7 +139,8 @@ The same Gemini service also powers **natural-language search** (`POST /api/movi
 
 ### AI Recommendations
 - Natural-language prompt → Gemini (`gemini-2.5-flash`) → 5 suggested movie titles
-- Suggestions are informed by the user's own Favorites and Watchlist as taste signals
+- Suggestions use three preference signals: Favorites, Watchlist and ratings (liked vs. disliked)
+- Movies the user already saved or rated are never re-recommended
 - Each suggested title is resolved against TMDB to get real poster/rating/release data
 - Graceful fallback to a small curated list if the Gemini/TMDB call fails, so the feature degrades instead of breaking
 - The same Gemini integration also powers structured natural-language search filters
@@ -150,7 +155,7 @@ The same Gemini service also powers **natural-language search** (`POST /api/movi
 | **Backend** | Node.js, Express 5, JWT (`jsonwebtoken`), `bcrypt`, `express-rate-limit`, Helmet, CORS, `cookie-parser` |
 | **Database** | MongoDB, Mongoose |
 | **External APIs** | TMDB API (movie data), Google Gemini API (`@google/generative-ai`) |
-| **Tooling** | Vitest + Supertest + `mongodb-memory-server` (backend tests), oxlint (frontend linting), GitHub Actions (CI: backend tests/coverage + frontend lint/build on push/PR) |
+| **Tooling** | Vitest + Supertest + `mongodb-memory-server` (49 backend integration tests), oxlint (frontend linting), GitHub Actions (CI: backend tests/coverage + frontend lint/build on push/PR) |
 
 ---
 
@@ -255,6 +260,8 @@ Base URL: `/api`
 | POST | `/natural-search?page=` | Required | AI natural-language search |
 | GET | `/:id` | — | Movie details |
 | GET | `/:id/videos` | — | Movie videos (trailers) |
+| GET | `/:id/credits` | — | Director and top 12 cast |
+| GET | `/:id/recommendations` | — | Related movies ("More Like This") |
 
 ### Reviews (`/api/reviews`)
 | Method | Endpoint | Auth | Description |
@@ -321,7 +328,7 @@ Base URL: `/api`
 
 ### Clone the repository
 ```bash
-git clone <repository-url>
+git clone https://github.com/RajArman/MovieSphere.git
 cd MovieSphere
 ```
 
@@ -370,31 +377,17 @@ The frontend dev server runs on `http://localhost:5173` and proxies `/api` reque
 
 ## Deployment
 
-- The frontend includes a `vercel.json` rewrite rule for single-page-app routing, indicating it is set up to deploy on **Vercel**.
-- No backend-specific deployment configuration (Dockerfile, Procfile, platform config, etc.) is present in this repository — the backend is a standard Node/Express app that can be run with `npm start` behind any Node hosting provider, given the environment variables above.
-- Continuous Integration is configured via **GitHub Actions** (`.github/workflows/ci.yml`), which on every push/PR to `main` runs the backend Vitest suite with coverage and the frontend lint + build.
+- Both apps are deployed on **Vercel** from `main`: the frontend at [movie-sphere-lm24.vercel.app](https://movie-sphere-lm24.vercel.app) (`vercel.json` rewrite for single-page-app routing) and the Express API as a serverless function at [movie-sphere-black.vercel.app](https://movie-sphere-black.vercel.app/api/health).
+- On serverless, the MongoDB connection is cached and retried per request instead of exiting the process; database routes return a fast `503` if the database is unreachable, while the public TMDB routes and `/api/health` keep working.
+- Continuous Integration is configured via **GitHub Actions** (`.github/workflows/ci.yml`), which on every push/PR to `main` runs the 49 backend tests with coverage and the frontend lint + build.
 
 ---
 
 ## Future Improvements
 
 - Infinite scroll for movie grids
-- Recommendations informed by full watch history, not just favorites/watchlist
 - More advanced search filters (multi-genre, language, etc.)
 - Further personalization of AI recommendations
-
----
-
-## Screenshots
-
-_Add screenshots of:_
-- Home Page
-- Search (normal + AI)
-- Movie Details
-- AI Recommendations
-- Watchlist
-- Favorites
-- Profile
 
 ---
 
