@@ -3,7 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
-import connectDB from "./config/db.js";
+import connectDB, { requireDB } from "./config/db.js";
 import errorHandler from "./middleware/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
 import movieRoutes from "./routes/movieRoutes.js";
@@ -35,6 +35,8 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+app.use(["/api/ai", "/api/reviews", "/api/auth", "/api/watchlist", "/api/favorites", "/api/movies/natural-search"], requireDB);
 
 app.use("/api/ai", aiRoutes);
 app.use("/api/reviews", reviewRoutes);
